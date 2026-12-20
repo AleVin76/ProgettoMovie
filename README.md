@@ -57,6 +57,17 @@ File `lib/services/movie_service.dart`, classe `DBService` (pattern **singleton*
 
 Nel modello è stato aggiunto `final int? id` (nullable: lo assegna il database con AUTOINCREMENT); `toMap()` inserisce `id` solo se non è `null`, `fromMap()` lo legge.
 
+# ViewModel (video 04)
+File `lib/viewmodels/movie_view_model.dart`, classe `MovieViewModel extends ChangeNotifier`: gestisce lo stato e notifica la vista con `notifyListeners()`.
+
+- `_dbService` → istanza di `DBService` (il ViewModel chiama solo i metodi del service, la logica sta nel service)
+- `_movies` / `_filteredMovies` → lista completa e lista filtrata; il getter `movies` espone quella filtrata
+- `_isLoading` / `isLoading` → stato di caricamento
+- `fecthMovies()` → recupera tutti i film dal database
+- `addMovie(Movie)` / `deleteMovie(int id)` / `updateMovie(Movie)` → chiamano il service e poi ricaricano la lista
+- `getMovieById(int id)` → cerca un film per id (`null` se non esiste)
+- `filterMOvies(String query)` → filtra per titolo o trama (minuscolo), utile per una barra di ricerca
+
 # Architettura Model View ViewModel
 - **Model** -> `class Movie`
 - **View** -> ad esempio la schermata per l'elenco dei film
