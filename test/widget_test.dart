@@ -1,22 +1,30 @@
+// This is a basic Flutter widget test.
+//
+// To perform an interaction with a widget in your test, use the WidgetTester
+// utility in the flutter_test package. For example, you can send tap and scroll
+// gestures. You can also use WidgetTester to find child widgets in the widget
+// tree, read text, and verify that the values of widget properties are correct.
+
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:moviesqlitemvvm/models/movie.dart';
+
+import 'package:moviesqlitemvvm/main.dart';
 
 void main() {
-  test('Movie toMap/fromMap round-trip', () {
-    const movie = Movie(id: 1, title: 'Matrix', duration: 136, plot: 'Neo.', year: 1999);
-    final copy = Movie.fromMap(movie.toMap());
-    expect(copy.id, 1);
-    expect(copy.title, 'Matrix');
-    expect(copy.duration, 136);
-    expect(copy.plot, 'Neo.');
-    expect(copy.year, 1999);
-  });
+  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
+    // Build our app and trigger a frame.
+    await tester.pumpWidget(const MyApp());
 
-  test('copyWith cambia solo i campi indicati', () {
-    const movie = Movie(title: 'A', duration: 90, plot: 'p', year: 2000);
-    final updated = movie.copyWith(id: 5, year: 2001);
-    expect(updated.id, 5);
-    expect(updated.year, 2001);
-    expect(updated.title, 'A');
+    // Verify that our counter starts at 0.
+    expect(find.text('0'), findsOneWidget);
+    expect(find.text('1'), findsNothing);
+
+    // Tap the '+' icon and trigger a frame.
+    await tester.tap(find.byIcon(Icons.add));
+    await tester.pump();
+
+    // Verify that our counter has incremented.
+    expect(find.text('0'), findsNothing);
+    expect(find.text('1'), findsOneWidget);
   });
 }

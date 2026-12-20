@@ -38,63 +38,48 @@ La base di dati che conterrà i nostri film.
 | `year`     | `int`     | INTEGER NOT NULL                    |
 
 # Modello `Movie` (video 02)
-File `lib/models/movie.dart`: attributi `final` (`title`, `duration`, `plot`, `year`) + costruttore con parametri `required`.
+File `lib/models/movie.dart`: attributi `final` + costruttore con parametri `required`.
 
-Non possiamo inserire direttamente oggetti Dart in una tabella SQL, quindi servono due metodi di conversione:
+Non possiamo inserire direttamente oggetti Dart in una tabella SQL, quindi servono due metodi:
+- `toMap()` → converte un oggetto Dart in una map (va in SQLite)
+- `factory Movie.fromMap(map)` → converte la map restituita dalla query in un oggetto Dart
 
-| metodo | direzione | quando |
-|--------|-----------|--------|
-| `Map<String, dynamic> toMap()` | oggetto Dart → map | salvataggio (`insert` / `update`) |
-| `factory Movie.fromMap(Map<String, dynamic> map)` | map → oggetto Dart | lettura (`query` restituisce una lista di map) |
+# Service del database (video 03)
+File `lib/services/movie_service.dart`, classe `DBService` (pattern **singleton**: una sola istanza del database).
 
-```dart
-Map<String, dynamic> toMap() {
-  return {'title': title, 'duration': duration, 'plot': plot, 'year': year};
-}
+- `get database` → restituisce il database, inizializzandolo con `_initDB()` se non esiste ancora
+- `_initDB()` → percorso con `getApplicationDocumentsDirectory()` + `join(directory.path, 'movies.db')`, poi `openDatabase(path, version: 1, onCreate: _onCreate)`
+- `_onCreate()` → esegue la query `CREATE TABLE movies(...)`
+- `insertMovie(Movie)` → `Future<int>`: id del nuovo film
+- `getAllMovies()` → `Future<List<Movie>>`: tutti i film (`query` + `fromMap`)
+- `deleteMovie(int id)` → `Future<int>`: numero di righe cancellate
+- `updateMovie(Movie)` → `Future<int>`: numero di righe aggiornate
 
-factory Movie.fromMap(Map<String, dynamic> map) {
-  return Movie(
-    title: map['title'],
-    duration: map['duration'],
-    plot: map['plot'],
-    year: map['year'],
-  );
-}
-```
-> Nel progetto il modello ha anche `id` (chiave primaria, `null` prima dell'insert) e `copyWith`, necessari per modifica ed eliminazione.
+Nel modello è stato aggiunto `final int? id` (nullable: lo assegna il database con AUTOINCREMENT); `toMap()` inserisce `id` solo se non è `null`, `fromMap()` lo legge.
 
 # Architettura Model View ViewModel
-- **Model** -> `class Movie` (`lib/models/movie.dart`)
-- **View** -> ad esempio la schermata per l'elenco dei film (`lib/views/`)
-- **ViewModel** -> `MovieViewModel` si occupa di gestire lo stato dell'applicazione e fornire i dati alla vista (`lib/viewmodels/`)
-- **Service** -> `DatabaseService`, accesso a SQLite (`lib/services/`)
+- **Model** -> `class Movie`
+- **View** -> ad esempio la schermata per l'elenco dei film
+- **ViewModel** -> `MovieViewModel` si occupa di gestire lo stato dell'applicazione e fornire i dati alla vista
+- **Service** -> contiene i servizi per l'accesso ai dati (es. il database SQLite), richiamati dal ViewModel
 
-Per lo state management si usa il pacchetto **Provider** (`ChangeNotifierProvider` + `context.watch/read`).
+Per lo state management si usa il pacchetto **Provider**.
 
 ```
 lib/
-├── main.dart                       # ChangeNotifierProvider + MaterialApp
-├── models/movie.dart               # Model + toMap/fromMap
-├── services/database_service.dart  # apertura DB, CREATE TABLE, CRUD
-├── viewmodels/movie_view_model.dart# stato (lista, loading, errore)
+├── main.dart
+├── models/movie.dart
+├── services/movie_service.dart
+├── viewmodels/movie_view_model.dart
 └── views/
-    ├── movie_list_view.dart        # elenco, elimina, pull-to-refresh
-    └── movie_form_view.dart        # crea / modifica film
 ```
 
 # Pacchetti
 ```
-flutter pub add sqflite
-flutter pub add path_provider
 flutter pub add provider
-flutter pub add path
-flutter pub add sqflite_common_ffi   # solo per eseguire su Windows/Linux desktop
+flutter pub add path_provider
+flutter pub add sqflite
+flutter pub add path   # richiesto da import package:path (non nel video)
 flutter pub outdated
 flutter pub upgrade --major-versions
-```
-
-# Avvio
-```
-flutter run            # emulatore Android / simulatore iOS
-flutter run -d windows # desktop (usa sqflite_common_ffi)
 ```

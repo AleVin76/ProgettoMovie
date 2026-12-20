@@ -1,5 +1,5 @@
 name: moviesqlitemvvm
-description: "Progetto Movie: SQLite (sqflite) con architettura MVVM e Provider."
+description: "A new Flutter project."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev
@@ -38,8 +38,6 @@ dependencies:
   path_provider: ^2.1.7
   provider: ^6.1.6
   path: ^1.9.1
-  sqflite_common_ffi: ^2.4.8
-
 dev_dependencies:
   flutter_test:
     sdk: flutter
