@@ -91,6 +91,15 @@ In `lib/main.dart`:
   - `_submitForm()` → se il form è valido crea un `Movie` (durata e anno con `int.parse`), chiama `addMovie` o `updateMovie` del ViewModel tramite `context.read` e chiude la dialog con `Navigator.of(context).pop()`
   - `build` restituisce ancora un `Placeholder`: il form verrà costruito nel prossimo video
 
+# UI Modale (video 07)
+`MovieFormDialog.build` restituisce un `AlertDialog`:
+- `title` → "Aggiungi film" se `movie == null`, altrimenti "modifica film"
+- `content` → `SingleChildScrollView` + `Form` + `Column` con 4 `TextFormField` (titolo, durata in minuti, trama, anno di uscita), ognuno con `controller`, `InputDecoration(labelText: ...)` e `validator`
+- `keyboardType: TextInputType.number` per durata e anno (tastiera numerica)
+- `actions` → `TextButton` "Anulla" (chiude con `Navigator.of(context).pop()`) ed `ElevatedButton` "Salva" (chiama `_submitForm`)
+
+La `GlobalKey<FormState>` serve a validare tutti i campi del form insieme (`_formKey.currentState!.validate()`).
+
 # Architettura Model View ViewModel
 - **Model** -> `class Movie`
 - **View** -> ad esempio la schermata per l'elenco dei film
