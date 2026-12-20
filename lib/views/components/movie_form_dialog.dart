@@ -12,7 +12,6 @@ class MovieFormDialog extends StatefulWidget {
 }
 
 class _MovieFormDialogState extends State<MovieFormDialog> {
-
   final _formKey = GlobalKey<FormState>();
 
   late TextEditingController _titleController;
@@ -21,16 +20,20 @@ class _MovieFormDialogState extends State<MovieFormDialog> {
   late TextEditingController _yearController;
 
   @override
-  void initState(){
+  void initState() {
     super.initState();
     _titleController = TextEditingController(text: widget.movie?.title ?? '');
     _plotController = TextEditingController(text: widget.movie?.plot ?? '');
-    _durationController = TextEditingController(text: widget.movie?.duration.toString() ?? '');
-    _yearController = TextEditingController(text: widget.movie?.year.toString() ?? '');
+    _durationController = TextEditingController(
+      text: widget.movie?.duration.toString() ?? '',
+    );
+    _yearController = TextEditingController(
+      text: widget.movie?.year.toString() ?? '',
+    );
   }
 
   @override
-  void dispose(){
+  void dispose() {
     _titleController.dispose();
     _durationController.dispose();
     _plotController.dispose();
@@ -38,17 +41,17 @@ class _MovieFormDialogState extends State<MovieFormDialog> {
     super.dispose();
   }
 
-  void _submitForm(){
+  void _submitForm() {
     if (_formKey.currentState!.validate()) {
       final newMovie = Movie(
         title: _titleController.text,
         duration: int.parse(_durationController.text),
         plot: _plotController.text,
-        year: int.parse(_yearController.text)
+        year: int.parse(_yearController.text),
       );
 
       final vm = context.read<MovieViewModel>();
-      if (widget.movie==null) {
+      if (widget.movie == null) {
         vm.addMovie(newMovie);
       } else {
         vm.updateMovie(newMovie);
@@ -62,8 +65,8 @@ class _MovieFormDialogState extends State<MovieFormDialog> {
     return AlertDialog(
       title: Text(widget.movie == null ? 'Aggiungi film' : "modifica film"),
       content: SingleChildScrollView(
-        key: _formKey,
         child: Form(
+          key: _formKey,
           child: Column(
             children: [
               TextFormField(
@@ -75,10 +78,12 @@ class _MovieFormDialogState extends State<MovieFormDialog> {
               ),
               TextFormField(
                 controller: _durationController,
-                decoration: const InputDecoration(labelText: "durata in minuti"),
+                decoration: const InputDecoration(
+                  labelText: "durata in minuti",
+                ),
                 keyboardType: TextInputType.number,
                 validator: (value) =>
-                    value == null || int.parse(value) == null
+                    value == null || int.tryParse(value) == null
                     ? "inserisci un numero"
                     : null,
               ),

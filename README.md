@@ -100,6 +100,14 @@ In `lib/main.dart`:
 
 La `GlobalKey<FormState>` serve a validare tutti i campi del form insieme (`_formKey.currentState!.validate()`).
 
+# Create Movie (video 08)
+- Nuovo componente `lib/views/components/movie_list_widget.dart` (`StatefulWidget`):
+  - `context.watch<MovieViewModel>()` → il widget si ricostruisce ogni volta che il ViewModel cambia stato
+  - `ListView.builder` (dentro `Expanded`) con una `Card` + `ListTile` per ogni film: titolo, e nel sottotitolo anno, durata e trama
+- `HomeView`: al posto del testo provvisorio ora restituisce `MovieListWidget()`
+- `MovieFormDialog`: la `key: _formKey` è sul `Form` (prima era sullo `SingleChildScrollView`) e la durata è validata con `int.tryParse`
+- Su simulatore iOS la tastiera si apre con `Cmd + K`
+
 # Architettura Model View ViewModel
 - **Model** -> `class Movie`
 - **View** -> ad esempio la schermata per l'elenco dei film
