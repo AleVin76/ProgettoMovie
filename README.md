@@ -82,6 +82,15 @@ In `lib/main.dart`:
 - `debugShowCheckedModeBanner: false` → toglie il banner DEBUG
 - rimossa la pagina contatore `MyHomePage`
 
+# HomeView pt. 2 (video 06)
+- `HomeView`: aggiunto `floatingActionButton` (icona `+`) che apre `showDialog(context: context, builder: (_) => MovieFormDialog())`
+- Nuovo file `lib/views/components/movie_form_dialog.dart` (cartella `components` per i widget riutilizzabili):
+  - `MovieFormDialog extends StatefulWidget` con `final Movie? movie` → `null` = nuovo film, valorizzato = modifica
+  - `_formKey` (`GlobalKey<FormState>`) per la validazione del form
+  - 4 `TextEditingController` (titolo, durata, trama, anno) inizializzati in `initState()` con i dati del film (o stringa vuota) e liberati in `dispose()`
+  - `_submitForm()` → se il form è valido crea un `Movie` (durata e anno con `int.parse`), chiama `addMovie` o `updateMovie` del ViewModel tramite `context.read` e chiude la dialog con `Navigator.of(context).pop()`
+  - `build` restituisce ancora un `Placeholder`: il form verrà costruito nel prossimo video
+
 # Architettura Model View ViewModel
 - **Model** -> `class Movie`
 - **View** -> ad esempio la schermata per l'elenco dei film
