@@ -68,6 +68,20 @@ File `lib/viewmodels/movie_view_model.dart`, classe `MovieViewModel extends Chan
 - `getMovieById(int id)` → cerca un film per id (`null` se non esiste)
 - `filterMOvies(String query)` → filtra per titolo o trama (minuscolo), utile per una barra di ricerca
 
+# HomeView pt. 1 (video 05)
+File `lib/views/home_view.dart`, `HomeView extends StatelessWidget`: diventa la `home` dell'app al posto della pagina contatore.
+
+- `WidgetsBinding.instance.addPostFrameCallback(...)` → dopo il primo frame chiama una sola volta `context.read<MovieViewModel>().fecthMovies()` (non si modifica lo stato direttamente dentro `build`)
+- `Scaffold` con `AppBar` (titolo centrato) e `body: Consumer<MovieViewModel>`:
+  - `isLoading` → `CircularProgressIndicator`
+  - lista vuota → "Non hai inserito alcun film"
+  - altrimenti → testo provvisorio (verrà sostituito dalla lista dei film)
+
+In `lib/main.dart`:
+- `runApp(MultiProvider(providers: [ChangeNotifierProvider(create: (_) => MovieViewModel())], child: const MyApp()))` → rende il ViewModel disponibile a tutto l'albero dei widget (altrimenti errore `ProviderNotFoundException` nel `Consumer`)
+- `debugShowCheckedModeBanner: false` → toglie il banner DEBUG
+- rimossa la pagina contatore `MyHomePage`
+
 # Architettura Model View ViewModel
 - **Model** -> `class Movie`
 - **View** -> ad esempio la schermata per l'elenco dei film
