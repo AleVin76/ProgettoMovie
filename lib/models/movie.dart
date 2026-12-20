@@ -1,10 +1,14 @@
 /// Model (MVVM): rappresenta un film, cioè una riga della tabella `movies`.
+///
+/// Non possiamo inserire direttamente oggetti Dart in una tabella SQL:
+/// - `toMap()`   converte l'oggetto Dart in una map  -> va in SQLite
+/// - `fromMap()` converte la map letta da SQLite     -> oggetto Dart
 class Movie {
-  final int? id; // null finché il film non è salvato nel DB
+  final int? id; // null finché il film non è salvato nel DB (AUTOINCREMENT)
   final String title;
-  final int duration; // minuti
-  final String plot;
-  final int year;
+  final int duration; // durata in minuti
+  final String plot; // trama
+  final int year; // anno di uscita
 
   const Movie({
     this.id,
@@ -14,24 +18,31 @@ class Movie {
     required this.year,
   });
 
-  /// Converte l'oggetto in una mappa colonna -> valore per sqflite.
-  Map<String, Object?> toMap() => {
-        'id': id,
-        'title': title,
-        'duration': duration,
-        'plot': plot,
-        'year': year,
-      };
+  //* metodo per convertire un oggetto dart in una map
+  // SQLite non può memorizzare oggetti, ma può memorizzare mappe chiave -> valore.
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'title': title,
+      'duration': duration,
+      'plot': plot,
+      'year': year,
+    };
+  }
 
-  /// Crea un Movie a partire da una riga letta dal DB.
-  factory Movie.fromMap(Map<String, Object?> map) => Movie(
-        id: map['id'] as int?,
-        title: map['title'] as String,
-        duration: map['duration'] as int,
-        plot: map['plot'] as String,
-        year: map['year'] as int,
-      );
+  //* metodo per recuperare una map e trasformarla in un oggetto dart
+  // La query del database restituisce una map: la convertiamo in un Movie.
+  factory Movie.fromMap(Map<String, dynamic> map) {
+    return Movie(
+      id: map['id'],
+      title: map['title'],
+      duration: map['duration'],
+      plot: map['plot'],
+      year: map['year'],
+    );
+  }
 
+  /// Copia con alcuni campi modificati (usata in modifica / dopo l'insert).
   Movie copyWith({int? id, String? title, int? duration, String? plot, int? year}) =>
       Movie(
         id: id ?? this.id,

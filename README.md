@@ -37,6 +37,32 @@ La base di dati che conterrà i nostri film.
 | `plot`     | `String`  | TEXT NOT NULL                       |
 | `year`     | `int`     | INTEGER NOT NULL                    |
 
+# Modello `Movie` (video 02)
+File `lib/models/movie.dart`: attributi `final` (`title`, `duration`, `plot`, `year`) + costruttore con parametri `required`.
+
+Non possiamo inserire direttamente oggetti Dart in una tabella SQL, quindi servono due metodi di conversione:
+
+| metodo | direzione | quando |
+|--------|-----------|--------|
+| `Map<String, dynamic> toMap()` | oggetto Dart → map | salvataggio (`insert` / `update`) |
+| `factory Movie.fromMap(Map<String, dynamic> map)` | map → oggetto Dart | lettura (`query` restituisce una lista di map) |
+
+```dart
+Map<String, dynamic> toMap() {
+  return {'title': title, 'duration': duration, 'plot': plot, 'year': year};
+}
+
+factory Movie.fromMap(Map<String, dynamic> map) {
+  return Movie(
+    title: map['title'],
+    duration: map['duration'],
+    plot: map['plot'],
+    year: map['year'],
+  );
+}
+```
+> Nel progetto il modello ha anche `id` (chiave primaria, `null` prima dell'insert) e `copyWith`, necessari per modifica ed eliminazione.
+
 # Architettura Model View ViewModel
 - **Model** -> `class Movie` (`lib/models/movie.dart`)
 - **View** -> ad esempio la schermata per l'elenco dei film (`lib/views/`)
