@@ -114,6 +114,14 @@ La `GlobalKey<FormState>` serve a validare tutti i campi del form insieme (`_for
   - cestino rosso (`Icons.delete`): `context.read<MovieViewModel>().deleteMovie(movie.id!)` (`read` perché non serve ascoltare, solo invocare il metodo)
 - Una sola dialog con un solo form usata sia per inserire sia per modificare
 
+# Estrazione Widget (video 10)
+Obiettivo: codice più riutilizzabile e manutenibile (developer experience); per l'utente non cambia nulla.
+- `lib/views/components/movie_card.dart`: la `Card` della lista estratta in `MovieCard` (`StatelessWidget` con `required this.movie`) tramite *Refactor → Extract Widget* di VS Code
+  - `isThreeLine: true` sul `ListTile`, a capo `\nTrama` senza spazio, matita color ambra
+  - `MovieListWidget` ora restituisce solo `MovieCard(movie: movie)`
+- `lib/views/components/custon_text_filed.dart`: `CustonTextFiled`, campo di testo riutilizzabile (`Padding` verticale 8 + `TextFormField`) con parametri `controller`, `label`, `validator` (opzionale, `String? Function(String?)?`) e `keyboardType`
+  - nel form usato per titolo e durata; trama e anno restano `TextFormField` (da convertire allo stesso modo)
+
 # Architettura Model View ViewModel
 - **Model** -> `class Movie`
 - **View** -> ad esempio la schermata per l'elenco dei film

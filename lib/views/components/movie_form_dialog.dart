@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:moviesqlitemvvm/models/movie.dart';
 import 'package:moviesqlitemvvm/viewmodels/movie_view_model.dart';
+import 'package:moviesqlitemvvm/views/components/custon_text_filed.dart';
 import 'package:provider/provider.dart';
 
 class MovieFormDialog extends StatefulWidget {
@@ -69,24 +70,29 @@ class _MovieFormDialogState extends State<MovieFormDialog> {
           key: _formKey,
           child: Column(
             children: [
-              TextFormField(
+              CustonTextFiled(
                 controller: _titleController,
-                decoration: const InputDecoration(labelText: "Titolo"),
+                label: 'Titolo etichetta personalizzata',
+                keyboardType: TextInputType.text,
                 validator: (value) => value == null || value.isEmpty
                     ? "campo obbligatorio"
                     : null,
               ),
-              TextFormField(
+
+              CustonTextFiled(
                 controller: _durationController,
-                decoration: const InputDecoration(
-                  labelText: "durata in minuti",
-                ),
+                label: 'Durata (minuti)',
                 keyboardType: TextInputType.number,
                 validator: (value) =>
                     value == null || int.tryParse(value) == null
                     ? "inserisci un numero"
                     : null,
               ),
+              // TextFormField(
+              //   controller: _titleController,
+              //   decoration: const InputDecoration(labelText: "Titolo"),
+              //   validator: (value) => value == null || value.isEmpty ? "campo obbligatorio" : null,
+              // ),
               TextFormField(
                 controller: _plotController,
                 decoration: const InputDecoration(labelText: "trama"),
