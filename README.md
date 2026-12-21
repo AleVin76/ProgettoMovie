@@ -108,6 +108,12 @@ La `GlobalKey<FormState>` serve a validare tutti i campi del form insieme (`_for
 - `MovieFormDialog`: la `key: _formKey` è sul `Form` (prima era sullo `SingleChildScrollView`) e la durata è validata con `int.tryParse`
 - Su simulatore iOS la tastiera si apre con `Cmd + K`
 
+# Edit e Delete (video 09)
+- `MovieListWidget`: nel `ListTile` la proprietà `trailing` è un `Wrap` (`spacing: 8`) con due `IconButton`:
+  - matita blu (`Icons.edit`): `showDialog` con `MovieFormDialog(movie: movie)` → la stessa modale, precompilata, serve per modificare
+  - cestino rosso (`Icons.delete`): `context.read<MovieViewModel>().deleteMovie(movie.id!)` (`read` perché non serve ascoltare, solo invocare il metodo)
+- Una sola dialog con un solo form usata sia per inserire sia per modificare
+
 # Architettura Model View ViewModel
 - **Model** -> `class Movie`
 - **View** -> ad esempio la schermata per l'elenco dei film
