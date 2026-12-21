@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:moviesqlitemvvm/core/supbase_client.dart';
 import 'package:moviesqlitemvvm/viewmodels/movie_view_model.dart';
 import 'package:moviesqlitemvvm/views/home_view.dart';
 import 'package:provider/provider.dart';
 
-void main() {
+void main() async{
+  WidgetsFlutterBinding.ensureInitialized();
+  await SupbaseClientManager.init();
   runApp(
     MultiProvider(
       providers: [ChangeNotifierProvider(create: (_) => MovieViewModel())],

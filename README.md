@@ -122,6 +122,23 @@ Obiettivo: codice più riutilizzabile e manutenibile (developer experience); per
 - `lib/views/components/custon_text_filed.dart`: `CustonTextFiled`, campo di testo riutilizzabile (`Padding` verticale 8 + `TextFormField`) con parametri `controller`, `label`, `validator` (opzionale, `String? Function(String?)?`) e `keyboardType`
   - nel form usato per titolo e durata; trama e anno restano `TextFormField` (da convertire allo stesso modo)
 
+# Correzioni (non mostrate nei video)
+Nel video 09 modifica e cancellazione funzionano, ma il codice mostrato contiene due errori, corretti fuori campo dal docente:
+- `DBService.deleteMovie` usava la tabella `'movie'` invece di `'movies'` → `no such table: movie`
+- `_submitForm` di `MovieFormDialog` creava il film senza `id` → `updateMovie` usciva senza salvare; aggiunto `id: widget.movie?.id`
+
+# Supabase (video 11-13)
+- Video 11: introduzione a Supabase (backend as a service open source basato su PostgreSQL: database, autenticazione, API automatiche, realtime, storage)
+- Video 12: su supabase.com creare progetto, bucket `media` pubblico e policy (SELECT, INSERT, UPDATE, DELETE con `bucket_id = 'media'`)
+- Video 13 (nel corso è un nuovo progetto `flutter_supabase`; qui integrato in questo progetto):
+  - file `.env` nella root con `SUPABASE_URL` e `SUPABASE_ANON_KEY` (da Connect → Mobile Frameworks o Project Settings → API Keys), escluso da git in `.gitignore` e dichiarato negli `assets` del `pubspec.yaml`
+  - pacchetti `flutter_dotenv` e `supabase_flutter`
+  - `lib/core/supbase_client.dart`: `SupbaseClientManager.init()` (`dotenv.load()` + `Supabase.initialize`) e getter statico `client`
+  - `main()` asincrono: `WidgetsFlutterBinding.ensureInitialized()` e `await SupbaseClientManager.init()` prima di `runApp`
+  - nella console di debug: `supabase.supabase_flutter: INFO: ***** Supabase init completed *****`
+- Chi clona il repository deve creare il proprio `.env` (non è versionato), altrimenti la build fallisce
+- Progetto solo Android (rimosse le cartelle ios, linux, macos, web, windows); in `android/gradle.properties` `kotlin.incremental=false` per evitare l'errore Kotlin "Could not close incremental caches" su Windows
+
 # Architettura Model View ViewModel
 - **Model** -> `class Movie`
 - **View** -> ad esempio la schermata per l'elenco dei film
