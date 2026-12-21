@@ -139,6 +139,12 @@ Nel video 09 modifica e cancellazione funzionano, ma il codice mostrato contiene
 - Chi clona il repository deve creare il proprio `.env` (non è versionato), altrimenti la build fallisce
 - Progetto solo Android (rimosse le cartelle ios, linux, macos, web, windows); in `android/gradle.properties` `kotlin.incremental=false` per evitare l'errore Kotlin "Could not close incremental caches" su Windows
 
+# Autenticazione Supabase (video 14-15)
+- Video 14 (dashboard Supabase): Authentication → Sign In / Providers → Email abilitato; in fase di test disattivare la conferma email (e "Secure email change" / "Secure password change") per poter registrare utenti con email fittizie (password minimo 6 caratteri)
+- Video 15:
+  - `lib/core/auth_service.dart`: `AuthService` con `_client = Supabase.instance.client` e i metodi `signUp`, `signIn` (`signInWithPassword`), `signOut` e il getter `currentSession`
+  - `lib/viewmodels/auth_view_model.dart` (nel video la cartella è `lib/viewmodel`; qui si usa quella già esistente): `AuthViewModel extends ChangeNotifier` con `isLoading`, `Session? session` (inizializzata da `currentSession`) e i metodi `login`, `register`, `logout` che aggiornano lo stato e chiamano `notifyListeners()`
+
 # Architettura Model View ViewModel
 - **Model** -> `class Movie`
 - **View** -> ad esempio la schermata per l'elenco dei film
