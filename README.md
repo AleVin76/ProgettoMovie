@@ -280,6 +280,11 @@ grant select, insert on public.book_images to authenticated;
 - `lib/models/book_image.dart`: `BookImage` (id, bookId, imageUrl) con `fromMap`/`toMap`
 - Come nel video, `book_model.dart` resta con un errore dell'analyzer: il campo `images` è `List<BookImage?>` (non nullable) ma il parametro `this.images` del costruttore è facoltativo senza valore di default. L'app compila comunque perché `Book` non è ancora usato
 
+# Book e BookImage Service (video 23)
+- `lib/core/book_service.dart`: `BookService` con `fecthBooksForCurrentUser` (libri dell'utente corrente ordinati per `created_at` decrescente), `createBook`, `updateBook` e `deleteBook`
+- `lib/core/book_image_service.dart`: `BookImageService` con `fecthImagesFromBook`, `createBookImage` e `deleteImage`
+- Nota: lo script SQL del video 22 non crea policy di `delete` per `books` e `book_images`, quindi con le sole regole del video le cancellazioni non avranno effetto
+
 # Architettura Model View ViewModel
 - **Model** -> `class Movie`
 - **View** -> ad esempio la schermata per l'elenco dei film
