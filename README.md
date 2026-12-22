@@ -212,6 +212,74 @@ grant select, insert, update on public.profiles to authenticated;
 - Nessun codice mostrato: il video fa vedere solo il risultato (immagine scelta dalla galleria caricata nel bucket Supabase `media`, cartella `avatars`, e link salvato in `avatar_url` della tabella `profiles`)
 - Il codice del caricamento non compare né nel video né nell'audio, quindi non è stato aggiunto: l'immagine scelta resta solo locale come nel video 20
 
+# Modello Libro (video 22)
+- Tabelle `books` e `book_images` da creare nel SQL Editor di Supabase:
+```sql
+-- 1. Enum per lo stato del libro
+create type book_status as enum (
+  'non_letto',
+  'in_lettura',
+  'da_leggere',
+  'lasciato',
+  'non_interessa'
+);
+
+-- 2. Tabella "books"
+create table books (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid references auth.users(id) on delete cascade,
+  title text not null,
+  genre text,
+  author text,
+  pages int,
+  rating int check (rating between 1 and 5),
+  comment text,
+  status book_status not null default 'non_letto',
+  created_at timestamp with time zone default now()
+);
+
+-- 3. Tabella "book_images"
+create table book_images (
+  id uuid primary key default gen_random_uuid(),
+  book_id uuid references books(id) on delete cascade,
+  image_url text not null
+);
+
+-- 4. RLS: abilita sicurezza per le due tabelle
+alter table books enable row level security;
+alter table book_images enable row level security;
+-- 5. RLS policy per leggere solo i propri libri
+create policy "Can view own books" on books
+  for select using (auth.uid() = user_id);
+-- 6. RLS policy per inserire solo i propri libri
+create policy "Can insert own books" on books
+  for insert with check (auth.uid() = user_id);
+-- 7. RLS policy per aggiornare solo i propri libri
+create policy "Can update own books" on books
+  for update using (auth.uid() = user_id);
+-- 8. RLS policy per le immagini dei libri
+create policy "Can view own book images" on book_images
+  for select using (
+    exists (
+      select 1 from books where books.id = book_images.book_id and books.user_id = auth.uid()
+    )
+  );
+create policy "Can insert own book images" on book_images
+  for insert with check (
+    exists (
+      select 1 from books where books.id = book_images.book_id and books.user_id = auth.uid()
+    )
+  );
+```
+- Differenza dal video (come per `profiles`): nei progetti Supabase recenti servono anche i permessi al ruolo `authenticated`:
+```sql
+grant select, insert, update on public.books to authenticated;
+grant select, insert on public.book_images to authenticated;
+```
+- `lib/models/book_model.dart`: enum `BookStatus` (nonLetto, inLettura, daLeggere, lasciato, nonInteressa) con `toDbValue` e `fromDbValue`; classe `Book` con `fromMap` (immagini opzionali) e `toMap`
+- `lib/models/book_image.dart`: `BookImage` (id, bookId, imageUrl) con `fromMap`/`toMap`
+- Come nel video, `book_model.dart` resta con un errore dell'analyzer: il campo `images` è `List<BookImage?>` (non nullable) ma il parametro `this.images` del costruttore è facoltativo senza valore di default. L'app compila comunque perché `Book` non è ancora usato
+
 # Architettura Model View ViewModel
 - **Model** -> `class Movie`
 - **View** -> ad esempio la schermata per l'elenco dei film
