@@ -28,6 +28,8 @@ class RegisterView extends StatelessWidget {
           TextField(
             controller: passwordController,
             decoration: InputDecoration(labelText: 'Password'),
+            obscureText: true,
+
           ),
           ElevatedButton(onPressed: ()async{
             await vm.register(emailController.text, passwordController.text);

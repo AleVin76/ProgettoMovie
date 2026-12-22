@@ -201,6 +201,10 @@ grant select, insert, update on public.profiles to authenticated;
 - `lib/views/widgets/bottom_nav_bar.dart`: `BottomNavBar` (`BottomAppBar` con icone Home e Profilo) che passa da una schermata all'altra con `Navigator.pushReplacement`; usata nella `HomeView` dei film (`currentIndex: 0`) e nel profilo (`currentIndex: 1`)
 - `register_view.dart`: campo Email con `keyboardType: TextInputType.emailAddress`
 
+# Creazione e Modifica Profilo (video 19)
+- Prova dall'app: registrazione di un nuovo utente, creazione del profilo ("Profilo creato con successo") e modifica ("Profilo aggiornato"), con verifica del record nella tabella `profiles` di Supabase
+- `register_view.dart`: campo Password con `obscureText: true` (visibile nel codice, non spiegato nell'audio)
+
 # Architettura Model View ViewModel
 - **Model** -> `class Movie`
 - **View** -> ad esempio la schermata per l'elenco dei film
