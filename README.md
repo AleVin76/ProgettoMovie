@@ -310,6 +310,10 @@ grant select, insert on public.book_images to authenticated;
 - `lib/core/book_service.dart`: nuovo `fecthBooks` che legge tutti i libri con le relative immagini (`select('*, book_images (id, book_id, image_url)')`) ordinati per `created_at` decrescente
 - `lib/viewmodels/book_view_model.dart`: nuovo `loadAllBooks` che usa `fecthBooks`
 
+# Dettaglio libro (video 30)
+- `lib/views/book_detail_view.dart`: `BookDetailView(book)` con titolo nell'AppBar, `CarouselView` orizzontale delle immagini (o riquadro verde con icona se non ci sono immagini), titolo, autore, genere, pagine, stato di lettura, valutazione e commento in corsivo
+- Differenza dal video (nel video la navigazione al dettaglio non si vede): la home, oltre al pulsante "aggiungi un libro", mostra la lista dei libri caricata con `loadAllBooks` (miniatura della prima immagine, titolo, autore e valutazione); toccando un libro si apre `BookDetailView`. La lista si ricarica al ritorno dal form di inserimento
+
 # Architettura Model View ViewModel
 - **Model** -> `class Movie`
 - **View** -> ad esempio la schermata per l'elenco dei film
