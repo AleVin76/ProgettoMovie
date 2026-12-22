@@ -278,12 +278,37 @@ grant select, insert on public.book_images to authenticated;
 ```
 - `lib/models/book_model.dart`: enum `BookStatus` (nonLetto, inLettura, daLeggere, lasciato, nonInteressa) con `toDbValue` e `fromDbValue`; classe `Book` con `fromMap` (immagini opzionali) e `toMap`
 - `lib/models/book_image.dart`: `BookImage` (id, bookId, imageUrl) con `fromMap`/`toMap`
-- Come nel video, `book_model.dart` resta con un errore dell'analyzer: il campo `images` è `List<BookImage?>` (non nullable) ma il parametro `this.images` del costruttore è facoltativo senza valore di default. L'app compila comunque perché `Book` non è ancora usato
+- Nel video il campo `images` è `List<BookImage?>` (non nullable) con il parametro `this.images` facoltativo senza default: errore di compilazione. Differenza dal video (corretto dal video 25, quando `Book` entra nell'app): il campo è `List<BookImage>? images`
 
 # Book e BookImage Service (video 23)
 - `lib/core/book_service.dart`: `BookService` con `fecthBooksForCurrentUser` (libri dell'utente corrente ordinati per `created_at` decrescente), `createBook`, `updateBook` e `deleteBook`
 - `lib/core/book_image_service.dart`: `BookImageService` con `fecthImagesFromBook`, `createBookImage` e `deleteImage`
 - Nota: lo script SQL del video 22 non crea policy di `delete` per `books` e `book_images`, quindi con le sole regole del video le cancellazioni non avranno effetto
+
+# Book View Model (video 24)
+- `lib/viewmodels/book_view_model.dart`: `BookViewModel` (ChangeNotifier) con lista `books`, `isLoading`, `loadBoos` (nome come nel video), `addBook`, `updateBook` e `deleteBook`
+- `lib/main.dart`: aggiunto `ChangeNotifierProvider(create: (_)=> BookViewModel())` al `MultiProvider`
+
+# UI AddBookView (video 25)
+- `pubspec.yaml`: aggiunta la dipendenza `uuid: ^4.5.1` (per generare id unici)
+- `lib/views/add_book_view.dart`: form "Form ins libro" con titolo e autore obbligatori, genere, numero di pagine (validato), stato di lettura (`DropdownButtonFormField` con `_statusLabel`), valutazione con `Slider` da 1 a 5 stelle, commento su 4 righe e pulsante "Continua" che per ora mostra solo lo SnackBar "Dati validi possiamo andare avanti"
+- `lib/views/home_view.dart`: come nel video, la home ("Home View") mostra solo il pulsante "aggiungi un libro" che apre `AddBookView`; la parte dei film è messa da parte (i file restano nel progetto ma non sono più mostrati)
+
+# Modifica SubmitForm (video 26)
+- `lib/views/add_book_view.dart`: `_submitForm` diventa `async`; con form valido e stato selezionato prende l'utente corrente (se manca mostra "utente non autenticato"), crea un `Book` con id generato da `Uuid().v4()` e lo salva con `BookViewModel.addBook`; poi torna alla home e mostra lo SnackBar. In caso di errore stampa il messaggio e mostra "Errore nel salvataggio del libro"
+
+# Inserimento Libro (video 27)
+- Solo test: si compila il form, si preme "Continua" e il libro compare nella tabella `books` di Supabase (Table Editor)
+
+# Inserimento Immagini (video 28)
+- `pubspec.yaml`: aggiunta la dipendenza `file_picker: ^10.2.0`
+- `lib/core/storage_service.dart`: `StorageService.uploadImage` carica il file nel bucket `media` di Supabase Storage nel percorso `<bookId>/<timestamp>_<nomefile>` e restituisce l'URL pubblico
+- `lib/views/add_book_view.dart`: pulsante "scegli le immagini" (`_pickMultipleImages`, selezione multipla con `FilePicker`), anteprima 80x80 delle immagini scelte e, al salvataggio del libro, caricamento di ogni immagine su Storage con record in `book_images`
+- Su Supabase serve il bucket pubblico `media` (Storage), come nel video, con una policy che permetta l'upload agli utenti autenticati
+
+# Service Libri (video 29)
+- `lib/core/book_service.dart`: nuovo `fecthBooks` che legge tutti i libri con le relative immagini (`select('*, book_images (id, book_id, image_url)')`) ordinati per `created_at` decrescente
+- `lib/viewmodels/book_view_model.dart`: nuovo `loadAllBooks` che usa `fecthBooks`
 
 # Architettura Model View ViewModel
 - **Model** -> `class Movie`

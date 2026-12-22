@@ -49,7 +49,7 @@ class Book{
   final DateTime createdAt;
 
   //*lista di immagine per libro opzionale
-  final List<BookImage?> images;
+  final List<BookImage>? images;
 
 
   Book({
