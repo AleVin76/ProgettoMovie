@@ -154,6 +154,53 @@ Nel video 09 modifica e cancellazione funzionano, ma il codice mostrato contiene
 - `main.dart`: `Consumer<AuthViewModel>` sopra `MaterialApp`; `home` è la home se `auth.session != null`, altrimenti `LoginView`; tema `seedColor: Colors.lightGreen` con `brightness: Brightness.dark`
 - Differenza dal video: il corso crea una nuova `HomeView` ("SupabaseApp" con testo "home view"); qui la home dopo il login è la `HomeView` dei film, a cui è stato aggiunto nell'`AppBar` il pulsante di logout del video (`vm.logout()` e, se `context.mounted`, `pushReplacement` verso `LoginView`); `AuthViewModel` è registrato nel `MultiProvider` insieme a `MovieViewModel`
 
+# Test Autenticazione (video 17)
+- Nessun codice: prove di registrazione e accesso dall'app e verifica degli utenti in Supabase (Authentication → Users)
+
+# Profilo Utente (video 18)
+- Dipendenze aggiunte: `image_picker` (non ancora usata) e `intl` (per `DateFormat`); in `pubspec.yaml` asset `assets/` con `assets/avatar_placeholder.jpg`
+- Tabella `profiles` da creare nel SQL Editor di Supabase:
+```sql
+-- Crea la tabella "profiles"
+create table public.profiles (
+  id uuid primary key references auth.users(id) on delete cascade,
+  username text not null,
+  birthdate date not null,
+  avatar_url text
+);
+
+-- Rendiamo visibile ai client autenticati i dati del profilo
+alter table public.profiles enable row level security;
+
+-- policy per leggere il proprio profilo
+create policy "Can view own profile"
+on public.profiles
+for select
+using (auth.uid() = id);
+
+-- policy per inserire il proprio profilo
+create policy "Can insert own profile"
+on public.profiles
+for insert
+with check (auth.uid() = id);
+
+-- policy per aggiornare il proprio profilo
+create policy "Can update own profile"
+on public.profiles
+for update
+using (auth.uid() = id);
+```
+- Differenza dal video: nei progetti Supabase recenti lo script da solo non basta (errore `permission denied for table profiles`, codice 42501); serve anche concedere i permessi al ruolo `authenticated`:
+```sql
+grant select, insert, update on public.profiles to authenticated;
+```
+- `lib/models/user_profile.dart`: `UserProfile` (id, username, avatarUrl, birthdate), getter `age`, `fromMap`/`toMap`
+- `lib/core/profile_service.dart`: `ProfileService` con `fecthUserProfile` (select sul profilo dell'utente corrente), `createUserProfile` (insert) e `updateUserProfile` (update)
+- `lib/viewmodels/profile_view_model.dart`: `ProfileViewModel` con `profile`, `isLoading`, `loadUserProfile`, `createUserProfile`, `updateUserProfile`; registrato nel `MultiProvider` di `main.dart`
+- `lib/views/user_profile_view.dart`: `UserProfileView` (StatefulWidget) con avatar (`CircleAvatar` con immagine di rete o segnaposto), campo Username con validazione, data di nascita con `showDatePicker` e pulsante "Salva" che crea o aggiorna il profilo mostrando una `SnackBar`
+- `lib/views/widgets/bottom_nav_bar.dart`: `BottomNavBar` (`BottomAppBar` con icone Home e Profilo) che passa da una schermata all'altra con `Navigator.pushReplacement`; usata nella `HomeView` dei film (`currentIndex: 0`) e nel profilo (`currentIndex: 1`)
+- `register_view.dart`: campo Email con `keyboardType: TextInputType.emailAddress`
+
 # Architettura Model View ViewModel
 - **Model** -> `class Movie`
 - **View** -> ad esempio la schermata per l'elenco dei film

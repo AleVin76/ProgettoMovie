@@ -22,6 +22,7 @@ class RegisterView extends StatelessWidget {
           TextField(
             controller: emailController,
             decoration: InputDecoration(labelText: 'Email'),
+            keyboardType: TextInputType.emailAddress,
           ),
           //*textfiedl per la password
           TextField(

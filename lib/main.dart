@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:moviesqlitemvvm/core/supbase_client.dart';
 import 'package:moviesqlitemvvm/viewmodels/auth_view_model.dart';
 import 'package:moviesqlitemvvm/viewmodels/movie_view_model.dart';
+import 'package:moviesqlitemvvm/viewmodels/profile_view_model.dart';
 import 'package:moviesqlitemvvm/views/auth/login_view.dart';
 import 'package:moviesqlitemvvm/views/home_view.dart';
 import 'package:provider/provider.dart';
@@ -14,6 +15,7 @@ void main() async{
       providers: [
         ChangeNotifierProvider(create: (_) => MovieViewModel()),
         ChangeNotifierProvider(create: (_) => AuthViewModel()),
+        ChangeNotifierProvider(create: (_)=> ProfileViewModel()),
       ],
       child: const MyApp(),
     ),
