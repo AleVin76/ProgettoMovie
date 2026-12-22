@@ -145,6 +145,15 @@ Nel video 09 modifica e cancellazione funzionano, ma il codice mostrato contiene
   - `lib/core/auth_service.dart`: `AuthService` con `_client = Supabase.instance.client` e i metodi `signUp`, `signIn` (`signInWithPassword`), `signOut` e il getter `currentSession`
   - `lib/viewmodels/auth_view_model.dart` (nel video la cartella è `lib/viewmodel`; qui si usa quella già esistente): `AuthViewModel extends ChangeNotifier` con `isLoading`, `Session? session` (inizializzata da `currentSession`) e i metodi `login`, `register`, `logout` che aggiornano lo stato e chiamano `notifyListeners()`
 
+# Login e Register (video 16)
+- `lib/views/auth/login_view.dart` (`LoginView`, titolo "Accedi") e `lib/views/auth/register_view.dart` (`RegisterView`, titolo "Registrazione"):
+  - `Provider.of<AuthViewModel>(context)`, due `TextEditingController` (email e password)
+  - con `vm.isLoading` mostra un `CircularProgressIndicator`, altrimenti i due `TextField` e i pulsanti
+  - dopo `login`/`register` riuscito (`vm.session != null`) `Navigator.pushReplacement` verso la home; il `TextButton` porta con `Navigator.push` all'altra schermata
+  - nella registrazione si controlla anche `context.mounted` (nel login il video non lo fa: l'analyzer segnala `use_build_context_synchronously`)
+- `main.dart`: `Consumer<AuthViewModel>` sopra `MaterialApp`; `home` è la home se `auth.session != null`, altrimenti `LoginView`; tema `seedColor: Colors.lightGreen` con `brightness: Brightness.dark`
+- Differenza dal video: il corso crea una nuova `HomeView` ("SupabaseApp" con testo "home view"); qui la home dopo il login è la `HomeView` dei film, a cui è stato aggiunto nell'`AppBar` il pulsante di logout del video (`vm.logout()` e, se `context.mounted`, `pushReplacement` verso `LoginView`); `AuthViewModel` è registrato nel `MultiProvider` insieme a `MovieViewModel`
+
 # Architettura Model View ViewModel
 - **Model** -> `class Movie`
 - **View** -> ad esempio la schermata per l'elenco dei film
