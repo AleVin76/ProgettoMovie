@@ -208,6 +208,10 @@ grant select, insert, update on public.profiles to authenticated;
 # Inserimento Immagine Profilo Utente (video 20)
 - `user_profile_view.dart`: campo `File? _selectedFile` e metodo `_pickImageFromGallery` che usa `ImagePicker` (`ImageSource.gallery`, `imageQuality: 80`); il tocco sull'avatar apre la galleria e l'immagine scelta viene mostrata con `FileImage` (per ora solo in locale, non ancora caricata su Supabase)
 
+# Salvataggio Img (video 21)
+- Nessun codice mostrato: il video fa vedere solo il risultato (immagine scelta dalla galleria caricata nel bucket Supabase `media`, cartella `avatars`, e link salvato in `avatar_url` della tabella `profiles`)
+- Il codice del caricamento non compare né nel video né nell'audio, quindi non è stato aggiunto: l'immagine scelta resta solo locale come nel video 20
+
 # Architettura Model View ViewModel
 - **Model** -> `class Movie`
 - **View** -> ad esempio la schermata per l'elenco dei film
